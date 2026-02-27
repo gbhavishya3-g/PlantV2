@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Image</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .main-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+
+        video, canvas {
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="text-align:center;">Upload or Capture Plant Leaf Image 🌿</h1>
+</header>
+
+<div class="main-wrapper">
+
+    <!-- FILE UPLOAD CARD -->
+    <div class="card">
+        <h2>📁 Upload Image</h2>
+        <form action="/predict" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept="image/*" required>
+            <br>
+            <button type="submit">Predict Disease</button>
+        </form>
+    </div>
+
+    <!-- CAMERA CARD -->
+    <div class="card">
+        <h2>📷 Use Camera</h2>
+        <button onclick="startCamera()">Open Camera</button>
+        <br>
+
+        <video id="video" width="300" height="225" autoplay style="display:none;"></video>
+        <canvas id="canvas" width="300" height="225" style="display:none;"></canvas>
+        <br>
+
+        <button id="captureBtn" onclick="captureImage()" style="display:none;">Capture</button>
+        <button id="detectBtn" onclick="submitCamera()" style="display:none;">Detect Disease</button>
+
+        <form id="cameraForm" action="/predict" method="post">
+            <input type="hidden" name="camera_image" id="camera_image">
+        </form>
+    </div>
+
+</div>
+
+<br>
+<div style="text-align:center;">
+    <a href="/">
+        <button>Back Home</button>
+    </a>
+</div>
+
+<script>
+let video = document.getElementById("video");
+let canvas = document.getElementById("canvas");
+let cameraImageInput = document.getElementById("camera_image");
+let cameraForm = document.getElementById("cameraForm");
+let captureBtn = document.getElementById("captureBtn");
+let detectBtn = document.getElementById("detectBtn");
+
+function startCamera() {
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.style.display = "block";
+            captureBtn.style.display = "inline-block";
+            video.srcObject = stream;
+        })
+        .catch(err => {
+            alert("Camera access denied or not available.");
+        });
+}
+
+function captureImage() {
+    let context = canvas.getContext("2d");
+    canvas.style.display = "block";
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    let imageData = canvas.toDataURL("image/png");
+    cameraImageInput.value = imageData;
+
+    let stream = video.srcObject;
+    let tracks = stream.getTracks();
+    tracks.forEach(track => track.stop());
+
+    captureBtn.style.display = "none";
+    detectBtn.style.display = "inline-block";
+}
+
+function submitCamera() {
+    cameraForm.submit();
+}
+</script>
+
+</body>
+</html>
