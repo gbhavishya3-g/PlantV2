@@ -16,10 +16,26 @@
 
         <img src="{{ url_for('static', filename='uploads/' + image_file) }}" width="300">
 
-        <h2>Disease: {{ prediction }}</h2>
-        <h3>Confidence: {{ confidence }}%</h3>
+        <h2>Disease Prediction</h2>
+        <h3 style="color:#2e7d32;">{{ prediction }}</h3>
+
+        <div style="margin-top:20px;">
+            <p><strong>Model Confidence:</strong> {{ confidence }}%</p>
+
+            <div style="background:#e0e0e0; border-radius:20px; overflow:hidden; height:20px; width:100%; max-width:400px; margin:10px auto;">
+                <div style="height:100%; width:{{ confidence }}%; background:linear-gradient(90deg,#2e7d32,#66bb6a); transition:0.5s ease;"></div>
+            </div>
+
+            <p style="font-size:14px; color:#555; max-width:500px; margin:10px auto;">
+                This confidence score represents the probability estimated by the AI model 
+                based on learned patterns from training data. While the model achieves 
+                high validation accuracy, real-world results may vary depending on image quality 
+                and environmental conditions.
+            </p>
+        </div>
 
         <br>
+
         <a href="/upload">
             <button>Try Another</button>
         </a>

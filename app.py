@@ -170,13 +170,22 @@ def predict():
     predicted_class = class_names[np.argmax(prediction)]
     confidence = round(float(np.max(prediction)) * 100, 2)
 
-    info = disease_info.get(predicted_class, {})
-    description = info.get("description", "No description available.")
-    treatment = info.get("treatment", "No treatment information available.")
+    # =========================
+    # FORMAT PREDICTION LABEL
+    # =========================
+    # Make display-friendly name
+    display_prediction = predicted_class.replace("_", " ")
+
+    # Normalize key for disease_info lookup
+    info_key = predicted_class.lower()
+
+    info = disease_info.get(info_key, {})
+    description = info.get("description", "Detailed description currently unavailable.")
+    treatment = info.get("treatment", "Consult agricultural expert for further guidance.")
 
     return render_template(
         "result.html",
-        prediction=predicted_class,
+        prediction=display_prediction,
         confidence=confidence,
         image_file=unique_filename,
         description=description,

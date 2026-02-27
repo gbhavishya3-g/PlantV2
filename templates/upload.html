@@ -14,11 +14,16 @@
 
         .card {
             background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-            width: 350px;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            width: 380px;
             text-align: center;
+            transition: 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
         }
 
         video, canvas {
@@ -27,9 +32,46 @@
         }
 
         button {
-            margin-top: 15px;
-            padding: 8px 15px;
+            margin-top: 20px;
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(90deg, #2e7d32, #66bb6a);
+            color: white;
+            font-weight: 600;
             cursor: pointer;
+            transition: 0.3s ease;
+            box-shadow: 0 10px 25px rgba(46,125,50,0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(46,125,50,0.4);
+        }
+
+        .upload-box {
+            display: block;
+            border: 2px dashed #66bb6a;
+            padding: 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .upload-box:hover {
+            background: #f1f8f4;
+            border-color: #2e7d32;
+        }
+
+        .upload-content p {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .upload-content span {
+            font-size: 14px;
+            color: #666;
         }
     </style>
 </head>
@@ -45,7 +87,20 @@
     <div class="card">
         <h2>📁 Upload Image</h2>
         <form action="/predict" method="post" enctype="multipart/form-data">
-            <input type="file" name="file" accept="image/*" required>
+            <label class="upload-box">
+                <input type="file" name="file" accept="image/*" required hidden>
+                <div class="upload-content">
+                    <p>📤 Drag & Drop Leaf Image</p>
+                    <span>or click to browse</span>
+                </div>
+            </label>
+
+            <!-- Preview Section -->
+            <div id="preview-container" style="margin-top:15px; display:none;">
+                <p id="file-name" style="font-weight:600; color:#2e7d32;"></p>
+                <img id="image-preview" style="max-width:250px; margin-top:10px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+            </div>
+
             <br>
             <button type="submit">Predict Disease</button>
         </form>
@@ -85,6 +140,30 @@ let cameraImageInput = document.getElementById("camera_image");
 let cameraForm = document.getElementById("cameraForm");
 let captureBtn = document.getElementById("captureBtn");
 let detectBtn = document.getElementById("detectBtn");
+
+// =============================
+// FILE UPLOAD PREVIEW FUNCTION
+// =============================
+const fileInput = document.querySelector('input[type="file"]');
+const previewContainer = document.getElementById('preview-container');
+const fileNameText = document.getElementById('file-name');
+const imagePreview = document.getElementById('image-preview');
+
+fileInput.addEventListener('change', function () {
+    const file = this.files[0];
+
+    if (file) {
+        fileNameText.textContent = "Selected: " + file.name;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            imagePreview.src = e.target.result;
+            previewContainer.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    }
+});
 
 function startCamera() {
     navigator.mediaDevices.getUserMedia({ video: true })
