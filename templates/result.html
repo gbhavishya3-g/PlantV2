@@ -14,35 +14,128 @@
 
     <div class="result-box">
 
-        <img src="{{ url_for('static', filename='uploads/' + image_file) }}" width="300">
+    <img src="{{ url_for('static', filename='uploads/' + image_file) }}" width="300">
 
-        <h2>Disease Prediction</h2>
-        <h3 style="color:#2e7d32;">{{ prediction }}</h3>
+    <h2>Disease Prediction</h2>
 
-        <div style="margin-top:20px;">
-            <p><strong>Model Confidence:</strong> {{ confidence }}%</p>
+    <h3 style="color:#2e7d32;">{{ prediction }}</h3>
 
-            <div style="background:#e0e0e0; border-radius:20px; overflow:hidden; height:20px; width:100%; max-width:400px; margin:10px auto;">
-                <div style="height:100%; width:{{ confidence }}%; background:linear-gradient(90deg,#2e7d32,#66bb6a); transition:0.5s ease;"></div>
-            </div>
+    <!-- Plant Information Section -->
+    <div style="margin-top:25px; text-align:center; max-width:700px; margin-left:auto; margin-right:auto;">
 
-            <p style="font-size:14px; color:#555; max-width:500px; margin:10px auto;">
-                This confidence score represents the probability estimated by the AI model 
-                based on learned patterns from training data. While the model achieves 
-                high validation accuracy, real-world results may vary depending on image quality 
-                and environmental conditions.
+        <div style="margin-bottom:15px;">
+            <button onclick="showSection('about')">About Plant</button>
+            <button onclick="showSection('problem')">Identified Problem</button>
+            <button onclick="showSection('solution')">Solution</button>
+            <button onclick="showSection('medicine')">Medicine / Fertilizer</button>
+        </div>
+
+        <div id="about" style="display:none; text-align:left; margin-top:15px;">
+            <h3 style="color:#1b5e20;">About the Plant</h3>
+            <p style="color:#444; line-height:1.6;">{{ description }}</p>
+        </div>
+
+        <div id="problem" style="display:none; text-align:left; margin-top:15px;">
+            <h3 style="color:#c62828;">Identified Problem</h3>
+            <p style="color:#444; line-height:1.6;">{{ problem }}</p>
+        </div>
+
+        <div id="solution" style="display:none; text-align:left; margin-top:15px;">
+            <h3 style="color:#1565c0;">Recommended Solution</h3>
+            <p style="color:#444; line-height:1.6; white-space: pre-line;">{{ solution }}</p>
+        </div>
+
+        <div id="medicine" style="display:none; text-align:left; margin-top:15px;">
+            <h3 style="color:#2e7d32;">Suggested Medicine / Fertilizer</h3>
+            <p style="color:#444; line-height:1.6; white-space: pre-line;">
+                {{ medicine | urlize(target='_blank') }}
             </p>
         </div>
 
-        <br>
+    </div>
 
-        <a href="/upload">
-            <button>Try Another</button>
-        </a>
+    <script>
+        function showSection(sectionId) {
+            document.getElementById('about').style.display = 'none';
+            document.getElementById('problem').style.display = 'none';
+            document.getElementById('solution').style.display = 'none';
+            document.getElementById('medicine').style.display = 'none';
 
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        function sendMessage() {
+
+            let message = document.getElementById("user-input").value;
+            if (!message.trim()) return;
+
+            let chatBox = document.getElementById("chat-box");
+
+            chatBox.innerHTML += "<p><strong>You:</strong> " + message + "</p>";
+
+            fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    message: message,
+                    plant: "{{ prediction.split(' ')[0] }}",
+                    disease: "{{ prediction }}"
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                chatBox.innerHTML += "<p><strong>AI:</strong> " + data.response + "</p>";
+                chatBox.scrollTop = chatBox.scrollHeight;
+            })
+            .catch(error => {
+                chatBox.innerHTML += "<p style='color:red;'><strong>Error:</strong> Unable to reach chatbot.</p>";
+            });
+
+            document.getElementById("user-input").value = "";
+        }
+    </script>
+
+    <div style="margin-top:20px;">
+        <p><strong>Model Confidence:</strong> {{ confidence }}%</p>
+
+        <div style="background:#e0e0e0; border-radius:20px; overflow:hidden; height:20px; width:100%; max-width:400px; margin:10px auto;">
+            <div style="height:100%; width:{{ confidence }}%; background:linear-gradient(90deg,#2e7d32,#66bb6a); transition:0.5s ease;"></div>
+        </div>
+
+        <p style="font-size:14px; color:#555; max-width:500px; margin:10px auto;">
+            This confidence score represents the probability estimated by the AI model
+            based on learned patterns from training data. While the model achieves
+            high validation accuracy, real-world results may vary depending on image quality
+            and environmental conditions.
+        </p>
+    </div>
+
+    <br>
+
+    <a href="/upload">
+        <button>Try Another</button>
+    </a>
+
+    <hr style="margin:30px 0;">
+
+    <div style="max-width:600px;margin:20px auto;text-align:left;">
+        <h3>🌿 Ask PlantCare AI</h3>
+
+        <div id="chat-box" style="height:220px;overflow-y:auto;border:1px solid #ccc;padding:10px;margin-bottom:10px;background:#fafafa;border-radius:8px;"></div>
+
+        <div style="display:flex;gap:10px;">
+            <input type="text" id="user-input" placeholder="Ask about this disease..." 
+                   style="flex:1;padding:10px;border-radius:6px;border:1px solid #ccc;">
+            <button onclick="sendMessage()" 
+                    style="padding:10px 15px;background:#2e7d32;color:white;border:none;border-radius:6px;cursor:pointer;">
+                Send
+            </button>
+        </div>
     </div>
 
 </div>
 
+</div>
+
 </body>
-</html>python app.py
+</html>
